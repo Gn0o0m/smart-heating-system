@@ -56,3 +56,57 @@ struct Room {
 
     double fuelPerMinute() const;
 };
+
+struct Statistics {
+    double fuel = 0.0;
+    std::int64_t occupiedMinutes = 0;    // Каждая комната учитывается отдельно.
+    std::int64_t outsideOneDegree = 0;
+    std::int64_t preheatMinutes = 0;
+};
+
+class HeatingSystem {
+public:
+    void addRoom(const Room& room);
+    const std::vector<Room>& getRooms() const { return rooms; }
+    const Room& getRoom(std::size_t i) const { return rooms.at(i); }
+
+    void setEnabled(bool enabled);
+    void setParameters(int m, int n);
+    void setWorkTemp(std::size_t i, double degrees);
+    void setSchedule(std::size_t i, const Schedule& schedule);
+    void setSensorOptions(std::uint32_t seed, int deviationMinutes);
+
+    bool isEnabled() const { return enabled; }
+    int setback() const { return paramM; }
+    int threshold() const { return paramN; }
+    std::uint32_t seed() const { return randomSeed; }
+    int deviation() const { return maxShift; }
+    int getCurrentWeekMinute() const { return static_cast<int>(elapsed % Week); }
+    std::int64_t weekNumber() const { return elapsed / Week + 1; }
+    double getTotalFuel() const { return totals.fuel; }
+    double fuelPerMinute() const;
+    const Statistics& statistics() const { return totals; }
+
+    void reset();
+    void stepMinute();
+    void advance(int minutes);
+
+    static double heatingRate(int minute);
+    static double coolingRate(int minute);
+    static double heatingCapacity(int minute, int duration);
+
+private:
+    std::vector<Room> rooms;
+    std::vector<std::bitset<Week>> presence;
+    bool enabled = true;
+    int paramM = 3;
+    int paramN = 1;
+    std::uint32_t randomSeed = 7;
+    int maxShift = 30;
+    std::int64_t elapsed = 0;
+    Statistics totals;
+
+    void simulatePresence(std::size_t index);
+    void updateControlLogic();
+    bool needsPreheat(const Room& room) const;
+};
