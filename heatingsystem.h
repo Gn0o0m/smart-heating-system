@@ -32,3 +32,27 @@ private:
     std::vector<Period> runs;
     void rebuildPeriods();
 };
+
+enum class ValveState { CLOSED = 0, HALF_OPEN = 2, FULL_OPEN = 5 };
+enum class Mode { Off, Standby, Preheat, Occupied };
+
+struct Room {
+    Room(std::string name, double area, double radiatorConstC,
+         double workTemp, double initialTemp);
+
+    std::string name;
+    double area;
+    double radiatorConstC;
+    double workTemp;
+    double initialTemp;
+    Schedule schedule;
+
+    double currentTemp;
+    double targetTemp;
+    bool peoplePresent = false;
+    ValveState valve = ValveState::HALF_OPEN;
+    Mode mode = Mode::Standby;
+    double fuel = 0.0;
+
+    double fuelPerMinute() const;
+};

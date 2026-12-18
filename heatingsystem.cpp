@@ -1,6 +1,9 @@
 #include "heatingsystem.h"
 
 #include <algorithm>
+#include <cmath>
+#include <stdexcept>
+#include <utility>
 
 namespace {
 int wrap(int minute, int cycle) {
@@ -58,4 +61,16 @@ int Schedule::minutesToArrival(int minute) const {
     auto next = std::upper_bound(runs.begin(), runs.end(), t,
                                  [](int m, Period p) { return m < p.start; });
     return (next == runs.end() ? Week + runs.front().start : next->start) - t;
+}
+
+Room::Room(std::string label, double a, double c, double work, double initial)
+    : name(std::move(label)), area(a), radiatorConstC(c), workTemp(work),
+      initialTemp(initial), currentTemp(initial), targetTemp(work) {
+    if (!(a > 0) || !(c > 0) || !std::isfinite(a) || !std::isfinite(c) ||
+        !std::isfinite(work) || !std::isfinite(initial))
+        throw std::invalid_argument("Invalid room parameters");
+}
+
+double Room::fuelPerMinute() const {
+    return area * radiatorConstC * static_cast<int>(valve);
 }
