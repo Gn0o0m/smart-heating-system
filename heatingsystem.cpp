@@ -120,6 +120,27 @@ double Room::fuelPerMinute() const {
     return area * radiatorConstC * static_cast<int>(valve);
 }
 
+HeatingSystem HeatingSystem::example() {
+    HeatingSystem home;
+    Room living("Гостиная", 25, 0.12, 22, 19);
+    Room office("Кабинет", 15, 0.10, 21, 18);
+    Room kitchen("Кухня", 12, 0.15, 20, 18.5);
+    Room bath("Ванная", 6, 0.20, 24, 21);
+    for (int d = 0; d < 7; ++d) {
+        const bool weekend = d >= 5;
+        living.schedule.setRange(d, (weekend ? 11 : 18) * 60, 23 * 60);
+        if (!weekend) office.schedule.setRange(d, 9 * 60, 17 * 60);
+        const int morning = (weekend ? 9 : 7) * 60;
+        kitchen.schedule.setRange(d, morning, morning + 120);
+        kitchen.schedule.setRange(d, 19 * 60, 21 * 60);
+        bath.schedule.setRange(d, morning, morning + 60);
+        bath.schedule.setRange(d, 22 * 60, 22 * 60 + 30);
+    }
+    for (const auto* room : {&living, &office, &kitchen, &bath})
+        home.addRoom(*room);
+    return home;
+}
+
 void HeatingSystem::addRoom(const Room& room) {
     rooms.push_back(room);
     presence.emplace_back();

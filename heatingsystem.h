@@ -66,6 +66,7 @@ struct Statistics {
 
 class HeatingSystem {
 public:
+    static HeatingSystem example();
     void addRoom(const Room& room);
     const std::vector<Room>& getRooms() const { return rooms; }
     const Room& getRoom(std::size_t i) const { return rooms.at(i); }
